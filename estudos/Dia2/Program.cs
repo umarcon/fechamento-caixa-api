@@ -1,4 +1,15 @@
-﻿var caixa = new Caixa(numero: 1, operador: "Ulisses", fundoTroco: 200m);
+﻿Console.WriteLine("Consultando saldo...");
+var saldo = await SimularConsultaAsync();
+Console.WriteLine($"Saldo: {saldo:C}");
+
+async Task<decimal> SimularConsultaAsync()
+{
+    await Task.Delay(2000);   // "o banco levou 2 segundos"
+    return 200m;
+}
+
+
+var caixa = new Caixa(numero: 1, operador: "Ulisses", fundoTroco: 200m);
 
 caixa.Lancar(new MovimentoCaixa(1, TipoMovimento.Venda, 50m, FormaPagamento.Dinheiro, DateTime.Now));
 caixa.Lancar(new MovimentoCaixa(2, TipoMovimento.Venda, 120m, FormaPagamento.Pix, DateTime.Now));
@@ -14,6 +25,19 @@ var totaisPorForma = caixa.Movimentos
     .GroupBy(m => m.Forma)
     .Select(g => new {Forma = g.Key, Total = g.Sum(m => m.Valor)})
     .OrderBy(t => t.Forma);
+
+var maiorSangria = caixa.Movimentos
+    .Where(m => m.Tipo is TipoMovimento.Sangria)
+    .Max(m => m.Valor);
+
+var vendaPix = caixa.Movimentos
+    .Any(m => m.Tipo == TipoMovimento.Venda 
+        && m.Forma == FormaPagamento.Pix 
+        && m.Valor >= 100);
+
+var ultimasVendas = caixa.Movimentos
+    .OrderByDescending(m => m.DataHora)
+    .Take(3);
 
 foreach (var t in totaisPorForma)
     Console.WriteLine($"{t.Forma}=: {t.Total:C}");
